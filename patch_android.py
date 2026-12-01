@@ -41,19 +41,30 @@ if 'ScheduledNotificationReceiver' not in m:
 manifest_path.write_text(m, encoding='utf-8')
 print('AndroidManifest.xml patched')
 
-# ---------- app/build.gradle.kts ----------
-gradle_path = root / 'app' / 'build.gradle.kts'
+# ---------- app build.gradle (.kts or Groovy) ----------
+kts_path = root / 'app' / 'build.gradle.kts'
+groovy_path = root / 'app' / 'build.gradle'
+if kts_path.exists():
+    gradle_path, kts = kts_path, True
+elif groovy_path.exists():
+    gradle_path, kts = groovy_path, False
+else:
+    sys.exit('no app build.gradle found')
 g = gradle_path.read_text(encoding='utf-8')
 
-if 'isCoreLibraryDesugaringEnabled' not in g:
-    if 'compileOptions {' not in g:
-        sys.exit('build.gradle.kts: compileOptions block not found')
-    g = g.replace('compileOptions {',
-                  'compileOptions {\n        isCoreLibraryDesugaringEnabled = true',
-                  1)
-
-if 'desugar_jdk_libs' not in g:
-    g += '\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.4")\n}\n'
+if 'desugar' not in g:
+    enable_line = ('isCoreLibraryDesugaringEnabled = true' if kts
+                   else 'coreLibraryDesugaringEnabled true')
+    if 'compileOptions {' in g:
+        g = g.replace('compileOptions {',
+                      'compileOptions {\n        ' + enable_line, 1)
+    else:
+        g += ('\nandroid {\n    compileOptions {\n        ' + enable_line +
+              '\n    }\n}\n')
+    dep = ('coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.4")'
+           if kts else
+           "coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.4'")
+    g += '\ndependencies {\n    ' + dep + '\n}\n'
 
 gradle_path.write_text(g, encoding='utf-8')
-print('build.gradle.kts patched')
+print(f'{gradle_path.name} patched')
