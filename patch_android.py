@@ -38,6 +38,14 @@ if 'ScheduledNotificationReceiver' not in m:
         sys.exit('AndroidManifest.xml: </application> not found')
     m = m.replace('</application>', receivers, 1)
 
+# Disable Impeller (known white-screen rendering failures on some
+# MediaTek/XOS devices); the classic Skia renderer is used instead.
+impeller_off = ('        <meta-data android:name="io.flutter.embedding.'
+                'android.EnableImpeller" android:value="false" />\n'
+                '    </application>')
+if 'EnableImpeller' not in m:
+    m = m.replace('</application>', impeller_off, 1)
+
 manifest_path.write_text(m, encoding='utf-8')
 print('AndroidManifest.xml patched')
 
