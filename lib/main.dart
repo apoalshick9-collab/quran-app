@@ -11,10 +11,18 @@ import 'notify.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Settings.load();
-  await NotifyService.init();
-  await NotifyService.scheduleAdhan();
-  await NotifyService.scheduleHifzReminder();
   runApp(const QuranApp());
+  // Notifications are set up after the first frame so a slow or stuck
+  // platform call can never block the UI on a white screen.
+  WidgetsBinding.instance.addPostFrameCallback((_) async {
+    try {
+      await NotifyService.init();
+      await NotifyService.scheduleAdhan();
+      await NotifyService.scheduleHifzReminder();
+    } catch (_) {
+      // Notifications are best-effort; the app itself must keep running.
+    }
+  });
 }
 
 class QuranApp extends StatelessWidget {
