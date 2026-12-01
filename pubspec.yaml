@@ -1,0 +1,31 @@
+name: quran_app
+description: تطبيق القرآن الكريم - المصحف بالخط العثماني مع البحث ومواقيت الصلاة والأذان والرزنامة الهجرية ومذكّر الحفظ
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_local_notifications: 17.2.4
+  timezone: 0.9.4
+  shared_preferences: 2.3.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/data/quran.json
+  fonts:
+    - family: ScheherazadeNew
+      fonts:
+        - asset: assets/fonts/ScheherazadeNew-Regular.ttf
+        - asset: assets/fonts/ScheherazadeNew-Bold.ttf
+          weight: 700

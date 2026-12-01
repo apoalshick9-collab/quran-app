@@ -1,0 +1,59 @@
+name: Build APK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.5'
+          channel: stable
+          cache: true
+
+      - name: Backup source files
+        run: |
+          cp pubspec.yaml /tmp/pubspec.bak
+          cp -r lib /tmp/lib.bak
+
+      - name: Generate Android platform files
+        run: flutter create --platforms=android --org com.yasiralsheikh --project-name quran_app .
+
+      - name: Restore source files
+        run: |
+          rm -rf test lib
+          cp /tmp/pubspec.bak pubspec.yaml
+          cp -r /tmp/lib.bak lib
+
+      - name: Copy adhan sound into Android resources
+        run: |
+          mkdir -p android/app/src/main/res/raw
+          cp native/raw/adhan.mp3 android/app/src/main/res/raw/adhan.mp3
+
+      - name: Patch Android config (label, permissions, receivers, desugaring)
+        run: python3 patch_android.py
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Build release APK
+        run: flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: quran-app-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
